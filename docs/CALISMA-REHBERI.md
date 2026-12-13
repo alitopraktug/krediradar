@@ -1,6 +1,6 @@
 # Çalışma rehberi
 
-Kodu bu sırayla incele. Her bölümde önce dosyayı oku, sonra soruları dosyaya bakmadan cevapla. Cevaplar: [CEVAPLAR.md](CEVAPLAR.md). SQL alıştırmaları: [SQL-PRATIK.md](SQL-PRATIK.md).
+Kodu bu sırayla incele. Her bölümde önce dosyayı oku, sonra soruları dosyaya bakmadan cevapla. Cevaplar: [CEVAPLAR.md](CEVAPLAR.md). Model denemeleri: [DENEYLER.md](DENEYLER.md). SQL alıştırmaları: [SQL-PRATIK.md](SQL-PRATIK.md).
 
 | # | Konu | Dosyalar |
 |---|---|---|
@@ -36,9 +36,9 @@ Kodu bu sırayla incele. Her bölümde önce dosyayı oku, sonra soruları dosya
 **5. Model**
 - Veri neden rastgele değil, zamana göre ayrıldı?
 - Doğruluk oranı (accuracy) neden yanıltır? Herkese "sorunsuz" deseydik yüzde kaç olurdu?
-- PR-AUC, precision ve recall ne demek? 45, 20 ve 26 sayılarıyla hesapla.
+- PR-AUC, precision ve recall ne demek? 41, 21 ve 26 sayılarıyla hesapla.
 - Eşik neden sınav verisinden seçilmedi?
-- Aralık (0,59-0,87) neden bu kadar geniş?
+- Aralık (0,58-0,87) neden bu kadar geniş?
 - 1998 kredileri neden sınava girmedi?
 
 **6. API**

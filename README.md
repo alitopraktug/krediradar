@@ -8,18 +8,18 @@ Banka, krediyi vermeden önce hesap hareketlerine bakarak ödeme sorunu riskini 
 
 Model 1993-1996 kredileriyle eğitildi ve 1997 kredilerinde sınandı. Sınav sonucuna bakarak hiçbir ayar yapılmadı.
 
-> Sonradan "son bakiye" hesabında bir hata bulunup düzeltildi ve sınav aynı ayarlarla yeniden çalıştırıldı. Yakalanan kredi sayısı değişmedi, PR-AUC 0,756'dan 0,753'e indi.
+> Sınav üç kez çalıştırıldı: ilk modelde, "son bakiye" hatası düzeltilince ve yeni kolonlar eklenince. Yeni model bir öncekine göre daha az dosyayla bir kredi fazla buluyor (45'te 20 yerine 41'de 21), ama PR-AUC'si 0,753'ten 0,736'ya indi. Bu farklar küçük veri yüzünden kesin değil. Ayrıntılar: [denemeler](docs/DENEYLER.md)
 
 | 1997 sınavı: 196 kredi, 26'sı sorunlu | Değer |
 |---|---|
-| İncelemeye ayrılan kredi | 45 |
-| Yakalanan sorunlu kredi | 26'nın 20'si (%77) |
-| Ayrılanların gerçekten sorunlu olanı | %44 |
-| PR-AUC | 0,75 (%95 aralık: 0,59-0,87) |
+| İncelemeye ayrılan kredi | 41 |
+| Yakalanan sorunlu kredi | 26'nın 21'i (%81) |
+| Ayrılanların gerçekten sorunlu olanı | %51 |
+| PR-AUC | 0,74 (%95 aralık: 0,58-0,87) |
 | Yalnızca "taksit / gelir" oranıyla PR-AUC | 0,39 |
 | Rastgele sıralamada PR-AUC | 0,13 |
 
-**Banka için anlamı:** Kredilerin yaklaşık dörtte birini elle incelemek, sorunluların dörtte üçünü gösterir. Model karar vermez, hangi dosyaya önce bakılacağını söyler.
+**Banka için anlamı:** Kredilerin yaklaşık beşte birini elle incelemek, sorunluların beşte dördünü gösterir. Model karar vermez, hangi dosyaya önce bakılacağını söyler.
 
 **En açık işaret:** 1993-1997 arasında kredi almadan önce bakiyesi eksiye düşen 23 hesabın 23'ü de sorun yaşadı. Diğerlerinde oran %9,8.
 
@@ -55,7 +55,7 @@ Aynı liste `data/reports/scores.csv` dosyasında da var; Türkçe Excel ile do�
 
 ## Veri kayması
 
-1998 kredileri eğitim dönemiyle karşılaştırıldı. Hesap yaşı (PSI 0,31) ve işlem sayısı (0,26) kaymış; diğer on özellikte kayma düşük. Nedeni veri setinin 1993'te başlaması: yıllar geçtikçe hesaplar yaşlanıyor.
+1998 kredileri eğitim dönemiyle karşılaştırıldı. Hesap yaşı (PSI 0,31) ve işlem sayısı (0,26) belirgin, son 90 günün ortalama bakiyesi (0,11) orta düzeyde kaymış; diğerlerinde kayma düşük. Nedeni veri setinin 1993'te başlaması: yıllar geçtikçe hesaplar yaşlanıyor.
 
 ## Sınırlar
 

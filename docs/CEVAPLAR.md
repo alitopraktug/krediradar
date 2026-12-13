@@ -33,16 +33,18 @@
 ## 5. Model
 **Neden zamana göre ayrıldı?** Gerçekte model geçmişten öğrenip gelecekteki krediyi puanlar. Rastgele ayırsaydık 1997 kredilerinden öğrenip 1995'i tahmin edebilirdi.
 
-**Accuracy neden yanıltır?** 1997'de 196 kredinin 170'i sorunsuz. Herkese "sorunsuz" diyen kural **%86,7** doğru olur ama tek sorunlu krediyi bulamaz. Bizim modelin accuracy'si **%84,2**, yani daha düşük; buna karşılık 26 sorunlu kredinin 20'sini bulur.
+**Accuracy neden yanıltır?** 1997'de 196 kredinin 170'i sorunsuz. Herkese "sorunsuz" diyen kural **%86,7** doğru olur ama tek sorunlu krediyi bulamaz. Bizim modelin accuracy'si **%87,2**, yani neredeyse aynı. Oysa model 26 sorunlu kredinin 21'ini buluyor, kural hiçbirini.
 
-**45, 20 ve 26 ile hesap:**
-- Precision = 20 / 45 = %44. "Ayırdıklarımın ne kadarı gerçekten sorunlu?"
-- Recall = 20 / 26 = %77. "Sorunluların ne kadarını buldum?"
-- PR-AUC bütün eşiklerde precision ve recall dengesini özetler. Rastgele sıralamada yaklaşık sorunlu oranına (0,13) eşittir; bizde 0,75.
+**41, 21 ve 26 ile hesap:**
+- Precision = 21 / 41 = %51. "Ayırdıklarımın ne kadarı gerçekten sorunlu?"
+- Recall = 21 / 26 = %81. "Sorunluların ne kadarını buldum?"
+- PR-AUC bütün eşiklerde precision ve recall dengesini özetler. Rastgele sıralamada yaklaşık sorunlu oranına (0,13) eşittir; bizde 0,74.
 
 **Eşik neden sınavdan seçilmedi?** Sınava bakıp en iyi eşiği seçseydik sonuç olduğundan iyi görünürdü. Eşik, eğitim verisinde modelin görmediği parçalardaki tahminlerden geldi.
 
-**Neden random forest?** Çapraz doğrulamada PR-AUC 0,61, lojistik regresyonda 0,57. Önceden koyduğum 0,02 farkını geçti. Geçmeseydi açıklaması kolay olan lojistik regresyon kalacaktı.
+**Neden extra trees?** Çapraz doğrulamada PR-AUC 0,655; random forest 0,642, lojistik regresyon 0,628. Önceden konan 0,02 farkını geçti. Geçmeseydi açıklaması kolay olan lojistik regresyon kalacaktı.
+
+**Yeni model gerçekten daha iyi mi?** Eğitim verisindeki denemelerde evet. 1997 sınavında 45 yerine 41 dosyayla 20 yerine 21 sorunlu kredi buldu, ama PR-AUC 0,753'ten 0,736'ya indi. 26 sorunlu krediyle bu fark kesin değil. Ayrıntılar: [DENEYLER.md](DENEYLER.md)
 
 **Aralık neden geniş?** Sınavda yalnızca 26 sorunlu kredi var. Birkaç kredinin yer değiştirmesi sonucu çok oynatır. Aralık, sınav kümesinden 2.000 kez tekrarlı örnek alınarak (*bootstrap*) bulundu.
 
@@ -55,7 +57,7 @@
 
 **`signed_log` neden ayrı dosyada?** Kaydedilen model, fonksiyonun kendisini değil modül adını saklar. `train.py` doğrudan çalışınca adı `__main__` olur ve başka programda bulunamaz.
 
-**Puanın nedeni nasıl bulunuyor?** Her değer tek tek eğitimdeki ortancayla değiştirilir ve puanın ne kadar oynadığına bakılır. Birbirine bağlı değerlerin etkisi bölünebilir. Modelin nasıl davrandığını gösterir, kredinin neden bozulduğunu kanıtlamaz.
+**Puanın nedeni nasıl bulunuyor?** Her değer tek tek eğitimdeki ortancayla değiştirilir ve puanın ne kadar oynadığına bakılır. Oranlar da yeniden hesaplanır. Modelin nasıl davrandığını gösterir, kredinin neden bozulduğunu kanıtlamaz.
 
 **API veriyi neden açılışta okuyor?** Günlük akış DuckDB'ye yazarken dosya kilitlenir. Her istekte okusaydı o sırada hata verirdi. Bedeli, yeni veri için API'yi yeniden başlatmak.
 
@@ -78,11 +80,11 @@
 
 | Değer | Ayrılan | Yakalanan | Precision | Recall |
 |---|---|---|---|---|
-| 0,10 | 30 | 17 | %57 | %65 |
-| 0,20 | 45 | 20 | %44 | %77 |
-| 0,30 | 54 | 20 | %37 | %77 |
+| 0,10 | 29 | 18 | %62 | %69 |
+| 0,20 | 41 | 21 | %51 | %81 |
+| 0,30 | 58 | 23 | %40 | %88 |
 
-Daha çok dosya incelemek her zaman daha çok sorunlu kredi bulmuyor. Yine de değeri bu tabloya bakarak değiştirmek, eşiği sınavdan seçmek olur.
+Daha çok dosya incelemek daha çok sorunlu kredi buluyor, ama her yeni dosyanın getirisi azalıyor. Yine de değeri bu tabloya bakarak değiştirmek, eşiği sınavdan seçmek olur.
 
 **A, B, C, D sayıları:** 203, 31, 403, 45. Sonuçlanmış kredi (A + B) 234.
 
