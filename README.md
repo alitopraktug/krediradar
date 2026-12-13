@@ -21,6 +21,8 @@ Model 1993-1996 kredileriyle eğitildi ve 1997 kredilerinde **bir kez** sınand�
 
 **En açık işaret:** 1993-1997 arasında kredi almadan önce bakiyesi eksiye düşen 23 hesabın 23'ü de sorun yaşadı. Diğerlerinde oran %9,8.
 
+Bankaya anlatır gibi 5 sayfalık özet: [sunum](docs/sunum.pdf)
+
 ## Mimari
 
 ```text
