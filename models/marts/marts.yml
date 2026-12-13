@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: dim_accounts
+    description: Hesap başına tek satır, sahibi ve kullanıcı sayısıyla.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: owner_client_id
+        data_tests: [not_null]
+  - name: loan_features
+    description: Kredi başına tek satır; yalnızca kredi gününden önce bilinenler.
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+      - name: last_balance_before
+        data_tests: [not_null]
+  - name: monthly_cash_flow
+    description: Hesap ve ay başına net para akışı.
+    columns:
+      - name: account_id
+        data_tests: [not_null]
