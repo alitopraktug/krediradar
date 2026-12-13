@@ -88,6 +88,8 @@ order by account_id
 limit 5;
 ```
 
+**Dikkat:** Aynı gün birkaç işlem varsa `trans_id` gerçek sırayı göstermeyebilir. Bu yüzden projede son bakiye, hareketlerin toplamından bulunur.
+
 `row_number` eşitlikte de tek satır verir. `rank` eşitlere aynı sırayı verip sonrakini atlar, `dense_rank` atlamaz.
 
 ## 7. Bir önceki aya göre değişim (LAG)

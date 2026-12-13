@@ -9,7 +9,7 @@ Kodu bu sırayla incele. Her bölümde önce dosyayı oku, sonra soruları dosya
 | 3 | Analize hazır tablolar (marts) | `models/marts/` |
 | 4 | Veri kontrolü | `staging.yml`, `marts.yml`, `krediradar/check.py` |
 | 5 | Model eğitimi ve sınav | `config.py`, `data.py`, `transforms.py`, `train.py` |
-| 6 | Puanlama ve API | `score.py`, `api.py` |
+| 6 | Puanlama ve API | `score.py`, `explain.py`, `api.py`, `static/index.html` |
 | 7 | İzleme | `monitor.py` |
 | 8 | Akış ve yayın | `pipeline.py`, `dags/`, `Dockerfile`, `docker-compose.yml`, `ci.yml` |
 | 9 | Testler | `tests/` |
@@ -27,7 +27,7 @@ Kodu bu sırayla incele. Her bölümde önce dosyayı oku, sonra soruları dosya
 **3. Marts**
 - `loan_features` içinde `<` yerine `<=` yazsaydık ne değişirdi?
 - `dim_accounts` neden önce grupluyor, sonra birleştiriyor?
-- `row_number()` ve `lag()` burada ne işe yarıyor?
+- Son bakiye neden "son işlemin bakiyesi" olarak alınmıyor? `lag()` ne işe yarıyor?
 - `left join` yerine `inner join` olsaydı hangi krediler kaybolabilirdi?
 
 **4. Kontrol**
@@ -38,7 +38,7 @@ Kodu bu sırayla incele. Her bölümde önce dosyayı oku, sonra soruları dosya
 - Doğruluk oranı (accuracy) neden yanıltır? Herkese "sorunsuz" deseydik yüzde kaç olurdu?
 - PR-AUC, precision ve recall ne demek? 45, 20 ve 26 sayılarıyla hesapla.
 - Eşik neden sınav verisinden seçilmedi?
-- Aralık (0,60-0,88) neden bu kadar geniş?
+- Aralık (0,59-0,87) neden bu kadar geniş?
 - 1998 kredileri neden sınava girmedi?
 
 **6. API**

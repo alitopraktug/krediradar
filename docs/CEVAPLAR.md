@@ -19,9 +19,13 @@
 
 **`dim_accounts` neden önce grupluyor?** 869 hesabın iki kullanıcısı var. Doğrudan join 4.500 hesap yerine 5.369 satır üretirdi.
 
-**`row_number()` ve `lag()`?** `row_number()` her kredinin işlemlerini sondan sıralar, 1. sıradaki son bakiyedir. `lag()` aynı hesabın önceki ayını getirir.
+**`lag()` ne işe yarıyor?** Aynı hesabın önceki ayını getirir.
 
 **`left join` yerine `inner join`?** Krediden önce hiç işlemi olmayan kredi tablodan kaybolurdu. Bu veride öyle kredi yok, ama yeni veride olabilir.
+
+**Son bakiye neden toplamla bulunuyor?** Aynı gün birkaç işlem olunca hangisinin son olduğu veride yazmıyor. İlk sürüm en büyük `trans_id`'yi seçiyordu ve 682 kredinin 157'sinde yanlış bakiyeyi alıyordu. Hesaplar sıfırdan başladığı için bütün hareketlerin toplamı doğru bakiyeyi verir.
+
+**`check.py` bu hatayı neden yakalamadı?** Python tarafı da aynı yanlış varsayımı yapıyordu. İki ayrı kod aynı varsayımı paylaşırsa birbirini doğrular. Hata, toplamı bankanın yazdığı bakiyeyle karşılaştırınca çıktı; `check.py` artık bunu yapıyor.
 
 ## 4. Kontrol
 **dbt testleri varken `check.py` neden var?** dbt testleri "boş mu, tekrar ediyor mu?" diye bakar. Para yönü ters hesaplansa bu testler geçerdi. `check.py` aynı sonucu Python ile baştan hesaplar ve karşılaştırır.
@@ -34,7 +38,7 @@
 **45, 20 ve 26 ile hesap:**
 - Precision = 20 / 45 = %44. "Ayırdıklarımın ne kadarı gerçekten sorunlu?"
 - Recall = 20 / 26 = %77. "Sorunluların ne kadarını buldum?"
-- PR-AUC bütün eşiklerde precision ve recall dengesini özetler. Rastgele sıralamada yaklaşık sorunlu oranına (0,13) eşittir; bizde 0,76.
+- PR-AUC bütün eşiklerde precision ve recall dengesini özetler. Rastgele sıralamada yaklaşık sorunlu oranına (0,13) eşittir; bizde 0,75.
 
 **Eşik neden sınavdan seçilmedi?** Sınava bakıp en iyi eşiği seçseydik sonuç olduğundan iyi görünürdü. Eşik, eğitim verisinde modelin görmediği parçalardaki tahminlerden geldi.
 
@@ -50,6 +54,10 @@
 **SQL ve API özelliği ayrı hesaplarsa?** Model eğitimde başka, kullanımda başka değer görür ve sessizce yanlış puan verir. Buna *training-serving skew* denir. `test_posted_values_give_the_same_score_as_the_stored_loan` aynı krediyi iki yoldan puanlatıp karşılaştırır.
 
 **`signed_log` neden ayrı dosyada?** Kaydedilen model, fonksiyonun kendisini değil modül adını saklar. `train.py` doğrudan çalışınca adı `__main__` olur ve başka programda bulunamaz.
+
+**Puanın nedeni nasıl bulunuyor?** Her değer tek tek eğitimdeki ortancayla değiştirilir ve puanın ne kadar oynadığına bakılır. Birbirine bağlı değerlerin etkisi bölünebilir. Modelin nasıl davrandığını gösterir, kredinin neden bozulduğunu kanıtlamaz.
+
+**API veriyi neden açılışta okuyor?** Günlük akış DuckDB'ye yazarken dosya kilitlenir. Her istekte okusaydı o sırada hata verirdi. Bedeli, yeni veri için API'yi yeniden başlatmak.
 
 ## 7. İzleme
 **PSI neyi ölçer?** Bir kolonun eğitimdeki dağılımı ile yeni dağılımı arasındaki farkı. 0,10 altı düşük, 0,25 üstü yüksek sayılır; bunlar yaygın kullanılan sınırlar, kesin kural değil.
@@ -70,9 +78,9 @@
 
 | Değer | Ayrılan | Yakalanan | Precision | Recall |
 |---|---|---|---|---|
-| 0,10 | 29 | 17 | %59 | %65 |
+| 0,10 | 30 | 17 | %57 | %65 |
 | 0,20 | 45 | 20 | %44 | %77 |
-| 0,30 | 55 | 20 | %36 | %77 |
+| 0,30 | 54 | 20 | %37 | %77 |
 
 Daha çok dosya incelemek her zaman daha çok sorunlu kredi bulmuyor. Yine de değeri bu tabloya bakarak değiştirmek, eşiği sınavdan seçmek olur.
 

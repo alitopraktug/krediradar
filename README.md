@@ -6,14 +6,16 @@ Banka, krediyi vermeden önce hesap hareketlerine bakarak ödeme sorunu riskini 
 
 ## Sonuç
 
-Model 1993-1996 kredileriyle eğitildi ve 1997 kredilerinde **bir kez** sınandı.
+Model 1993-1996 kredileriyle eğitildi ve 1997 kredilerinde sınandı. Sınav sonucuna bakarak hiçbir ayar yapılmadı.
+
+> Sonradan "son bakiye" hesabında bir hata bulunup düzeltildi ve sınav aynı ayarlarla yeniden çalıştırıldı. Yakalanan kredi sayısı değişmedi, PR-AUC 0,756'dan 0,753'e indi.
 
 | 1997 sınavı: 196 kredi, 26'sı sorunlu | Değer |
 |---|---|
 | İncelemeye ayrılan kredi | 45 |
 | Yakalanan sorunlu kredi | 26'nın 20'si (%77) |
 | Ayrılanların gerçekten sorunlu olanı | %44 |
-| PR-AUC | 0,76 (%95 aralık: 0,60-0,88) |
+| PR-AUC | 0,75 (%95 aralık: 0,59-0,87) |
 | Yalnızca "taksit / gelir" oranıyla PR-AUC | 0,39 |
 | Rastgele sıralamada PR-AUC | 0,13 |
 
@@ -23,10 +25,20 @@ Model 1993-1996 kredileriyle eğitildi ve 1997 kredilerinde **bir kez** sınand�
 
 Bankaya anlatır gibi 5 sayfalık özet: [sunum](docs/sunum.pdf)
 
+## Ekran
+
+`http://localhost:8000` adresinde üç bölüm var:
+
+- **İnceleme listesi:** Riske göre sıralı krediler, her puanın nedeni ve krediden önceki bakiye grafiği
+- **Yeni başvuru:** Değerleri değiştirip puanın nasıl oynadığını görme
+- **Model:** 1997 sınavının sonucu ve veri kayması
+
+Aynı liste `data/reports/scores.csv` dosyasında da var; Türkçe Excel ile doğrudan açılır. Risk puanı sıralama içindir, sorun yaşama olasılığı değildir.
+
 ## Mimari
 
 ```text
-.asc dosyaları → DuckDB raw → dbt staging → dbt marts → model → puan dosyası ve API
+.asc dosyaları → DuckDB raw → dbt staging → dbt marts → model → puan dosyası, API ve ekran
                                   └ 28 veri testi        └ kontrol  └ veri kayması raporu
 ```
 
@@ -37,11 +49,13 @@ Bankaya anlatır gibi 5 sayfalık özet: [sunum](docs/sunum.pdf)
 | Eğitim ve sınav zamana göre ayrılır | Gerçekte de model geçmişten öğrenip geleceği puanlar |
 | Karmaşık model ancak 0,02 PR-AUC fark atarsa seçilir | Yakınsa açıklaması kolay olan kalır |
 | Cinsiyet, yaş ve bölge kullanılmaz | Kredi kararında ayrımcılığa yol açabilir |
+| Son bakiye, hareketlerin toplamından bulunur | Aynı gündeki işlemlerin sırası veride yok |
+| API veriyi açılışta bir kez okur | Günlük akış veritabanına yazarken ekran çalışmaya devam eder |
 | `krediradar.check` SQL sonucunu Python ile ayrıca hesaplar | Testlerin göremediği mantık hatasını yakalar |
 
 ## Veri kayması
 
-1998 kredileri eğitim dönemiyle karşılaştırıldı. Hesap yaşı (PSI 0,31) ve işlem sayısı (0,27) kaymış; diğer on özellikte kayma düşük. Nedeni veri setinin 1993'te başlaması: yıllar geçtikçe hesaplar yaşlanıyor.
+1998 kredileri eğitim dönemiyle karşılaştırıldı. Hesap yaşı (PSI 0,31) ve işlem sayısı (0,26) kaymış; diğer on özellikte kayma düşük. Nedeni veri setinin 1993'te başlaması: yıllar geçtikçe hesaplar yaşlanıyor.
 
 ## Sınırlar
 
@@ -64,7 +78,7 @@ py -m venv .venv
 .venv\Scripts\python -m uvicorn krediradar.api:app
 ```
 
-API belgesi: `http://localhost:8000/docs`. Testler: `.venv\Scripts\python -m pytest`.
+Ekran: `http://localhost:8000`. API belgesi: `http://localhost:8000/docs`. Akış yeniden çalışınca yeni sonucu görmek için API'yi yeniden başlat. Testler: `.venv\Scripts\python -m pytest`.
 
 Deney kayıtları için: `.venv\Scripts\mlflow ui --backend-store-uri sqlite:///data/mlflow.db`
 
