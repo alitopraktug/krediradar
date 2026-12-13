@@ -1,6 +1,6 @@
 # Çalışma rehberi
 
-Kodu bu sırayla incele. Her bölümde önce dosyayı oku, sonra soruları dosyaya bakmadan cevapla.
+Kodu bu sırayla incele. Her bölümde önce dosyayı oku, sonra soruları dosyaya bakmadan cevapla. Cevaplar: [CEVAPLAR.md](CEVAPLAR.md). SQL alıştırmaları: [SQL-PRATIK.md](SQL-PRATIK.md).
 
 | # | Konu | Dosyalar |
 |---|---|---|
