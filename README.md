@@ -25,7 +25,7 @@ Model 1993-1996 kredileriyle eğitildi ve 1997 kredilerinde **bir kez** sınand�
 
 ```text
 .asc dosyaları → DuckDB raw → dbt staging → dbt marts → model → puan dosyası ve API
-                                  └ 30'dan fazla test  └ kontrol  └ veri kayması raporu
+                                  └ 28 veri testi        └ kontrol  └ veri kayması raporu
 ```
 
 | Karar | Neden |
