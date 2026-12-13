@@ -28,6 +28,8 @@ jobs:
       - run: docker compose run --rm pipeline sh -c "python -m krediradar.sample_data && python -m krediradar.pipeline --train"
       - run: docker compose up -d --wait api
       - run: curl --fail --silent --show-error http://localhost:8000/health
+      - run: curl --fail --silent --show-error http://localhost:8000/ | grep -q KrediRadar
+      - run: curl --fail --silent --show-error http://localhost:8000/loans | grep -q needs_review
       - run: sudo chmod -R 777 .
       - run: docker compose run --rm airflow bash -c "airflow db migrate && airflow dags test krediradar_daily"
       - if: failure()

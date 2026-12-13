@@ -117,6 +117,9 @@ def train(df: pd.DataFrame):
         "model": name,
         "features": FEATURES,
         "threshold": threshold,
+        # Ekranda "tipik değer" olarak gösterilir ve puanın nedenini açıklarken kullanılır.
+        "typical": {k: float(v) for k, v in x.median().items()},
+        "range": {k: [float(v.min()), float(v.max())] for k, v in x.items()},
         "train_loans": len(tr),
         "train_bad": int(y.sum()),
         "cv_pr_auc": cv_scores,
@@ -153,7 +156,14 @@ def main():
     model, metadata = train(read_loans())
     save(model, metadata)
     log_to_mlflow(metadata)
-    print(json.dumps(metadata, indent=2))
+    t = metadata["test"]
+    print(f"""Seçilen model: {metadata['model']} (çapraz doğrulama PR-AUC: {
+        ', '.join(f'{k} {v:.3f}' for k, v in metadata['cv_pr_auc'].items())})
+Sınav (1997): {t['loans']} kredi, {t['bad']} sorunlu
+  {t['flagged']} dosya incelemeye ayrıldı, {t['caught']} sorunlu kredi bulundu
+  precision %{100 * t['precision']:.0f}, recall %{100 * t['recall']:.0f}
+  PR-AUC {t['pr_auc']:.3f} (%95 aralık {t['pr_auc_95'][0]:.2f}-{t['pr_auc_95'][1]:.2f})
+Ayrıntılar: {METADATA_PATH}""")
 
 
 if __name__ == "__main__":

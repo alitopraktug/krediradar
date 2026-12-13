@@ -4,7 +4,7 @@ import pytest
 
 from krediradar.data import split_by_time
 from krediradar.monitor import drift_report, level, psi
-from krediradar.score import score
+from krediradar.score import report, score
 from krediradar.train import candidates, choose, review_metrics
 from krediradar.transforms import signed_log
 
@@ -60,3 +60,13 @@ def test_drift_report_finds_the_shifted_column(loans):
     report = drift_report(loans, changed)
     assert report.loc[0, "feature"] == "amount"
     assert (report["level"] == "düşük").sum() == len(report) - 1
+
+
+def test_report_matches_the_scores(trained, loans):
+    model, metadata = trained
+    table = report(loans, model, metadata)
+    scores = score(loans, model, metadata["threshold"])
+    assert table["Kredi no"].tolist() == scores["loan_id"].tolist()
+    assert (table["İncelensin mi?"] == "Evet").sum() == scores["needs_review"].sum()
+    # En riskli kredilerde asıl neden, uydurma veride riski belirleyen kolon olmalı.
+    assert (table["Puanı en çok yükselten"].head(20) == "En düşük bakiye").mean() > 0.8

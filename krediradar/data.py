@@ -13,6 +13,26 @@ def read_loans(path=DB_PATH) -> pd.DataFrame:
     return df
 
 
+def read_monthly_balances(path=DB_PATH) -> pd.DataFrame:
+    """Her kredinin hesabında, kredi gününden önceki ayların en düşük bakiyesi."""
+    with duckdb.connect(str(path), read_only=True) as con:
+        return con.execute("""
+            select l.loan_id, date_trunc('month', t.transaction_date) as month,
+                   min(t.balance)::double as lowest
+            from main_staging.stg_loans as l
+            join main_staging.stg_transactions as t
+              on t.account_id = l.account_id and t.transaction_date < l.loan_date
+            group by all
+            order by l.loan_id, month
+        """).df()
+
+
+def period_of(df: pd.DataFrame) -> pd.Series:
+    """Her kredi hangi dönemde: train, test veya new."""
+    names = zip(("train", "test", "new"), split_by_time(df), strict=True)
+    return pd.concat([pd.Series(name, index=part.index) for name, part in names])
+
+
 def split_by_time(df: pd.DataFrame):
     """(eğitim, sınav, izleme) döndürür."""
     d = df["loan_date"]

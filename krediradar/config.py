@@ -5,6 +5,7 @@ DB_PATH = Path("data/banka.duckdb")
 MODEL_PATH = Path("artifacts/model.joblib")
 METADATA_PATH = Path("artifacts/metadata.json")
 REPORTS_DIR = Path("data/reports")
+SAMPLE_MARK = Path("data/raw/ORNEK")  # veri uydurmaysa bu dosya vardır
 MLFLOW_URI = "sqlite:///data/mlflow.db"
 
 # Zaman ayrımı sonuçlara bakılmadan seçildi.
@@ -26,6 +27,22 @@ FEATURES = [
     "monthly_outflow_90d",
     "payment_to_inflow",
 ]
+
+# Ekranda ve puan dosyasında görünen adlar.
+LABELS = {
+    "amount": "Kredi tutarı",
+    "duration_months": "Vade (ay)",
+    "monthly_payment": "Aylık taksit",
+    "account_age_days": "Hesap yaşı (gün)",
+    "txn_count_before": "Krediden önceki işlem sayısı",
+    "avg_balance_before": "Ortalama bakiye",
+    "min_balance_before": "En düşük bakiye",
+    "last_balance_before": "Son bakiye",
+    "overdraft_interest_count": "Eksi bakiye faizi sayısı",
+    "monthly_inflow_90d": "Son 90 günde aylık giriş",
+    "monthly_outflow_90d": "Son 90 günde aylık çıkış",
+    "payment_to_inflow": "Taksit / aylık giriş",
+}
 
 # Varsayım: banka, kredilerin en riskli %20'sini elle inceleyebiliyor.
 REVIEW_SHARE = 0.20
