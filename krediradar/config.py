@@ -23,10 +23,17 @@ FEATURES = [
     "min_balance_before",
     "last_balance_before",
     "overdraft_interest_count",
+    "overdraft_interest_90d",
+    "min_balance_90d",
+    "avg_balance_90d",
     "monthly_inflow_90d",
     "monthly_outflow_90d",
     "payment_to_inflow",
+    "balance_to_payment",
+    "min_balance_90d_to_payment",
 ]
+# Bunlar ötekilerden hesaplanır (transforms.add_ratios); kullanıcıdan istenmez.
+RATIOS = ["payment_to_inflow", "balance_to_payment", "min_balance_90d_to_payment"]
 
 # Ekranda ve puan dosyasında görünen adlar.
 LABELS = {
@@ -39,9 +46,14 @@ LABELS = {
     "min_balance_before": "En düşük bakiye",
     "last_balance_before": "Son bakiye",
     "overdraft_interest_count": "Eksi bakiye faizi sayısı",
+    "overdraft_interest_90d": "Son 90 günde eksi bakiye faizi",
+    "min_balance_90d": "Son 90 günün en düşük bakiyesi",
+    "avg_balance_90d": "Son 90 günün ortalama bakiyesi",
     "monthly_inflow_90d": "Son 90 günde aylık giriş",
     "monthly_outflow_90d": "Son 90 günde aylık çıkış",
     "payment_to_inflow": "Taksit / aylık giriş",
+    "balance_to_payment": "Son bakiye / taksit",
+    "min_balance_90d_to_payment": "90 günün en düşük bakiyesi / taksit",
 }
 
 # Varsayım: banka, kredilerin en riskli %20'sini elle inceleyebiliyor.

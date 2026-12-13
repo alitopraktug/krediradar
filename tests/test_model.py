@@ -16,8 +16,9 @@ def test_split_has_no_overlap_and_keeps_every_loan():
 
 
 def test_complex_model_needs_a_clear_gain():
-    assert choose({"logistic_regression": 0.50, "random_forest": 0.51}) == "logistic_regression"
-    assert choose({"logistic_regression": 0.50, "random_forest": 0.55}) == "random_forest"
+    scores = {"logistic_regression": 0.50, "random_forest": 0.51, "extra_trees": 0.515}
+    assert choose(scores) == "logistic_regression"
+    assert choose(scores | {"extra_trees": 0.55}) == "extra_trees"
 
 
 def test_review_metrics():

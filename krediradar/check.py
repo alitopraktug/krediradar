@@ -131,11 +131,13 @@ def g7(con):
     gelen = {r[0]: r[1:] for r in satirlar(
         con, "main_marts.loan_features", "loan_id", "txn_count_before", "avg_balance_before",
         "min_balance_before", "last_balance_before", "overdraft_interest_count",
-        "monthly_inflow_90d", "monthly_outflow_90d", "payment_to_inflow")}
+        "monthly_inflow_90d", "monthly_outflow_90d", "payment_to_inflow",
+        "overdraft_interest_90d", "min_balance_90d", "avg_balance_90d", "balance_to_payment",
+        "min_balance_90d_to_payment")}
     esit("satır sayısı (kredi başına tek satır)", len(gelen), len(krediler))
     for a, (i, kredi_gunu, taksit) in krediler.items():
         k = onceki[a]
-        sayi, ort, en_az, son, faiz, giren, cikan, oran = gelen[i]
+        sayi, ort, en_az, son, faiz, giren, cikan, oran, faiz90, en_az90, ort90, *oranlar = gelen[i]
         esit(f"kredi {i} txn_count_before", sayi, len(k))
         if k:
             b = [x[2] for x in k]
@@ -155,6 +157,28 @@ def g7(con):
             yakin(f"kredi {i} payment_to_inflow", oran, taksit / gelir)
         else:
             esit(f"kredi {i} payment_to_inflow", oran, None)
+        donem = [kredi_gunu - timedelta(days=n) for n in range(90, 0, -1)]
+        esit(f"kredi {i} overdraft_interest_90d", faiz90,
+             sum(x[3] == "SANKC. UROK" and x[0] >= donem[0] for x in k))
+        if k:
+            # SQL bakiyeleri süreyle çarpar; burada her gün tek tek yürünür.
+            hareket = defaultdict(float)
+            for g, tutar, *_ in k:
+                hareket[max(g, donem[0] - timedelta(days=1))] += tutar
+            bakiye, gunluk, ortalamada = hareket[donem[0] - timedelta(days=1)], [], []
+            ilk = min((x[0] for x in k if x[0] >= donem[0]), default=None)
+            acilis = min(x[0] for x in k)
+            for g in donem:
+                bakiye += hareket[g]
+                if g >= acilis:
+                    gunluk.append(bakiye)
+                if ilk and g >= ilk:
+                    ortalamada.append(bakiye)
+            yakin(f"kredi {i} min_balance_90d", en_az90, min(gunluk))
+            yakin(f"kredi {i} avg_balance_90d", ort90,
+                  sum(ortalamada) / len(ortalamada) if ortalamada else bakiye)
+            yakin(f"kredi {i} balance_to_payment", oranlar[0], bakiye / taksit)
+            yakin(f"kredi {i} min_balance_90d_to_payment", oranlar[1], min(gunluk) / taksit)
 
 
 KONTROLLER = [("1 Ham veriyi yükle", g1), ("2 stg_accounts", g2), ("3 stg_loans", g3),

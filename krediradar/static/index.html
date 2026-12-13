@@ -134,7 +134,7 @@ summary { cursor: pointer; color: var(--accent); margin-top: 14px; }
       <form class="panel" id="app">
         <fieldset><legend>İstenen kredi</legend><div class="fields" data-fields="amount duration_months monthly_payment"></div></fieldset>
         <fieldset><legend>Hesap geçmişi</legend><div class="fields" data-fields="account_age_days txn_count_before avg_balance_before min_balance_before last_balance_before overdraft_interest_count"></div></fieldset>
-        <fieldset><legend>Son 90 gün, aylık ortalama</legend><div class="fields" data-fields="monthly_inflow_90d monthly_outflow_90d"></div></fieldset>
+        <fieldset><legend>Son 90 gün</legend><div class="fields" data-fields="monthly_inflow_90d monthly_outflow_90d min_balance_90d avg_balance_90d overdraft_interest_90d"></div></fieldset>
         <div class="actions"><button class="btn main">Puanla</button><button type="button" class="btn" id="reset">Tipik değerlere dön</button></div>
         <div class="error" id="form-error" role="alert"></div>
       </form>
@@ -160,10 +160,10 @@ summary { cursor: pointer; color: var(--accent); margin-top: 14px; }
 const $ = id => document.getElementById(id);
 const nf = (d = 0) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: d, minimumFractionDigits: d });
 const whole = nf(), two = nf(2);
-const MONEY = new Set(["amount", "monthly_payment", "avg_balance_before", "min_balance_before", "last_balance_before", "monthly_inflow_90d", "monthly_outflow_90d"]);
-const INTS = new Set(["duration_months", "account_age_days", "txn_count_before", "overdraft_interest_count"]);
+const MONEY = new Set(["amount", "monthly_payment", "avg_balance_before", "min_balance_before", "last_balance_before", "monthly_inflow_90d", "monthly_outflow_90d", "min_balance_90d", "avg_balance_90d"]);
+const INTS = new Set(["duration_months", "account_age_days", "txn_count_before", "overdraft_interest_count", "overdraft_interest_90d"]);
 const points = risk => Math.round(risk * 100);
-const show = (f, v) => v === null ? "yok" : f === "payment_to_inflow" ? two.format(v) : whole.format(v) + (MONEY.has(f) ? " Kč" : "");
+const show = (f, v) => v === null ? "yok" : f.includes("_to_") ? two.format(v) : whole.format(v) + (MONEY.has(f) ? " Kč" : "");
 const day = s => s.split("-").reverse().join(".");
 let info, rows = [], selected = null, ticket = 0;
 
@@ -342,7 +342,7 @@ function buildForm() {
     else if (f === "amount" || f === "monthly_payment") p.min = "0.01";
     else if (!f.includes("balance")) p.min = "0";
     fields[f] = el("input", p);
-    box.append(el("label", {}, info.labels[f].replace("Son 90 günde aylık giriş", "Hesaba giren").replace("Son 90 günde aylık çıkış", "Hesaptan çıkan") + (MONEY.has(f) ? " (Kč)" : ""), fields[f]));
+    box.append(el("label", {}, info.labels[f].replace("Son 90 günde aylık giriş", "Aylık giriş").replace("Son 90 günde aylık çıkış", "Aylık çıkış").replace("Son 90 günün en", "En").replace("Son 90 günün ortalama", "Ortalama").replace("Son 90 günde eksi", "Eksi") + (MONEY.has(f) ? " (Kč)" : ""), fields[f]));
   }
   const payment = () => { const a = +fields.amount.value, d = +fields.duration_months.value; if (a > 0 && d > 0) fields.monthly_payment.value = Number((a / d).toFixed(2)); };
   fields.amount.oninput = fields.duration_months.oninput = payment;

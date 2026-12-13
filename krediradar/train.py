@@ -11,7 +11,7 @@ import mlflow
 import numpy as np
 import pandas as pd
 from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
@@ -40,18 +40,23 @@ def candidates():
             SimpleImputer(strategy="median"),
             FunctionTransformer(signed_log),
             StandardScaler(),
-            LogisticRegression(max_iter=2000),
+            LogisticRegression(alpha=10, max_iter=2000),
         ),
         "random_forest": make_pipeline(
             SimpleImputer(strategy="median"),
             RandomForestClassifier(n_estimators=300, min_samples_leaf=5, random_state=0),
         ),
+        "extra_trees": make_pipeline(
+            SimpleImputer(strategy="median"),
+            ExtraTreesClassifier(n_estimators=500, min_samples_leaf=3, random_state=0),
+        ),
     }
 
 
 def choose(scores: dict[str, float]) -> str:
-    gain = scores["random_forest"] - scores["logistic_regression"]
-    return "random_forest" if gain > MIN_GAIN else "logistic_regression"
+    best = max(("random_forest", "extra_trees"), key=scores.get)
+    gain = scores[best] - scores["logistic_regression"]
+    return best if gain > MIN_GAIN else "logistic_regression"
 
 
 def review_metrics(y, p, threshold):

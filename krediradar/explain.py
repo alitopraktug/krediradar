@@ -1,21 +1,23 @@
 """Bir puanın nedenini ve eğitimde görülmemiş değerleri gösterir."""
 import pandas as pd
 
-from krediradar.config import FEATURES
+from krediradar.config import FEATURES, RATIOS
+from krediradar.transforms import add_ratios
 
 
 def effects(df: pd.DataFrame, model, typical: dict[str, float]) -> pd.DataFrame:
     """Her değer tek tek eğitimdeki ortancayla değiştirilince puan ne kadar oynuyor?
 
-    Artı: bu değer puanı yükseltiyor. Birbirine bağlı kolonların etkisi bölünebilir ve
-    toplam puanı vermez. Modelin davranışını anlatır, sorunun nedenini kanıtlamaz.
+    Artı: bu değer puanı yükseltiyor. Oranlar yeniden hesaplanır: taksit değişince
+    "bakiye / taksit" de değişir. Etkilerin toplamı puanı vermez.
+    Modelin davranışını anlatır, sorunun nedenini kanıtlamaz.
     """
     x = df[FEATURES]
-    risk = model.predict_proba(x)[:, 1]
-    return pd.DataFrame(
-        {f: risk - model.predict_proba(x.assign(**{f: typical[f]}))[:, 1] for f in FEATURES},
-        index=df.index,
-    )
+    raw = [f for f in FEATURES if f not in RATIOS]
+    changed = [add_ratios(x.assign(**{f: typical[f]}))[FEATURES] for f in raw]
+    # Modeli her kolon için ayrı çağırmak yavaştır; bütün tablolar tek seferde puanlanır.
+    risk = model.predict_proba(pd.concat([x, *changed]))[:, 1].reshape(len(raw) + 1, len(x))
+    return pd.DataFrame((risk[0] - risk[1:]).T, columns=raw, index=df.index)
 
 
 def unusual(values: dict, ranges: dict[str, list[float]]) -> list[str]:

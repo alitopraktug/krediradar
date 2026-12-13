@@ -13,6 +13,7 @@ from krediradar.data import period_of, read_loans, read_monthly_balances
 from krediradar.explain import effects, unusual
 from krediradar.monitor import drift_report
 from krediradar.score import load_model, score
+from krediradar.transforms import add_ratios
 
 PAGE = Path(__file__).parent / "static" / "index.html"
 
@@ -31,14 +32,25 @@ class LoanApplication(BaseModel):
     min_balance_before: float
     last_balance_before: float
     overdraft_interest_count: int = Field(ge=0)
+    overdraft_interest_90d: int = Field(ge=0)
+    min_balance_90d: float
+    avg_balance_90d: float
     monthly_inflow_90d: float = Field(ge=0)
     monthly_outflow_90d: float = Field(ge=0)
 
     @model_validator(mode="after")
-    def lowest_balance_is_lowest(self) -> Self:
+    def values_agree(self) -> Self:
         # Son bakiye hareketlerin toplamıdır; kuruş yuvarlaması için 5 birim pay bırakılır.
-        if self.min_balance_before > min(self.avg_balance_before, self.last_balance_before) + 5:
-            raise ValueError("En düşük bakiye, ortalama veya son bakiyeden büyük olamaz")
+        if self.min_balance_before > min(
+            self.avg_balance_before, self.last_balance_before, self.min_balance_90d
+        ) + 5:
+            raise ValueError("En düşük bakiye, öteki bakiyelerden büyük olamaz")
+        if self.min_balance_90d > min(self.avg_balance_90d, self.last_balance_before) + 5:
+            raise ValueError(
+                "Son 90 günün en düşük bakiyesi, aynı dönemin ortalamasından "
+                "veya son bakiyeden büyük olamaz")
+        if self.overdraft_interest_90d > self.overdraft_interest_count:
+            raise ValueError("Son 90 gündeki faiz sayısı, toplam faiz sayısından büyük olamaz")
         return self
 
 
@@ -170,10 +182,5 @@ def score_existing(loan_id: int) -> RiskResult:
 
 @app.post("/score")
 def score_application(application: LoanApplication) -> RiskResult:
-    values = application.model_dump()
-    # SQL'deki tanımın aynısı: gelir yoksa oran boş kalır, model ortancayı kullanır.
-    inflow = values["monthly_inflow_90d"]
-    values["payment_to_inflow"] = values["monthly_payment"] / inflow if inflow else None
-    df = pd.DataFrame([values | {"loan_id": 0}])
-    df[FEATURES] = df[FEATURES].astype(float)
+    df = add_ratios(pd.DataFrame([application.model_dump()]).astype(float)).assign(loan_id=0)
     return to_result(df)

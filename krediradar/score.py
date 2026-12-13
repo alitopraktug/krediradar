@@ -11,7 +11,10 @@ from krediradar.explain import effects
 
 
 def load_model():
-    return joblib.load(MODEL_PATH), json.loads(METADATA_PATH.read_text(encoding="utf-8"))
+    metadata = json.loads(METADATA_PATH.read_text(encoding="utf-8"))
+    if metadata["features"] != FEATURES:
+        sys.exit("Model eski kolonlarla eğitilmiş. Önce: python -m krediradar.pipeline --train")
+    return joblib.load(MODEL_PATH), metadata
 
 
 def score(df: pd.DataFrame, model, threshold: float) -> pd.DataFrame:

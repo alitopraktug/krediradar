@@ -5,7 +5,8 @@ from fastapi.testclient import TestClient
 from krediradar import api
 
 FIELDS = list(api.LoanApplication.model_fields)
-INTS = {"duration_months", "account_age_days", "txn_count_before", "overdraft_interest_count"}
+INTS = {"duration_months", "account_age_days", "txn_count_before", "overdraft_interest_count",
+        "overdraft_interest_90d"}
 
 
 @pytest.fixture
@@ -19,7 +20,9 @@ def client(trained, loans, monkeypatch):
 
 
 def body(**changes):
-    balances = {"avg_balance_before": 100, "last_balance_before": 100}
+    balances = {"avg_balance_before": 100, "last_balance_before": 100,
+                "min_balance_90d": 100, "avg_balance_90d": 100,
+                "overdraft_interest_90d": 25}
     return {f: 50 for f in FIELDS} | balances | changes
 
 
@@ -49,7 +52,8 @@ def test_zero_income_is_accepted(client):
 
 
 @pytest.mark.parametrize("change", [{"amount": -1}, {"duration_months": 0}, {"unknown": 1},
-                                    {"min_balance_before": 500}])
+                                    {"min_balance_before": 500}, {"min_balance_90d": 500},
+                                    {"overdraft_interest_90d": 60}])
 def test_invalid_input_is_rejected(client, change):
     assert client.post("/score", json=body(**change)).status_code == 422
 
@@ -90,7 +94,9 @@ def test_low_balance_is_the_main_reason(client):
 
 
 def test_values_never_seen_in_training_are_marked(client):
-    assert client.post("/score", json=body(amount=10_000_000)).json()["unusual"] == ["amount"]
+    usual = client.post("/score", json=body()).json()["unusual"]
+    extreme = client.post("/score", json=body(amount=10_000_000)).json()["unusual"]
+    assert set(extreme) - set(usual) == {"amount"}
 
 
 def test_summary_has_a_label_for_every_feature(client):
