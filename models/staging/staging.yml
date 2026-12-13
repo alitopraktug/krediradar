@@ -1,0 +1,58 @@
+version: 2
+models:
+  - name: stg_accounts
+    description: Her satır bir banka hesabı.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: opened_date
+        data_tests: [not_null]
+      - name: statement_frequency
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [monthly, weekly, after_transaction]
+  - name: stg_clients
+    description: Her satır bir müşteri.
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+      - name: birth_date
+        data_tests: [not_null]
+  - name: stg_dispositions
+    description: Müşteri ile hesap arasındaki ilişki.
+    columns:
+      - name: disposition_id
+        data_tests: [unique, not_null]
+      - name: relation_type
+        data_tests: [not_null]
+      - name: client_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_clients'), field: client_id}
+  - name: stg_loans
+    description: Her satır bir kredi.
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - unique
+          - relationships:
+              arguments: {to: ref('stg_accounts'), field: account_id}
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [A, B, C, D]}
+  - name: stg_transactions
+    description: Her satır bir hesap hareketi.
+    columns:
+      - name: trans_id
+        data_tests: [unique, not_null]
+      - name: direction
+        data_tests: [not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_accounts'), field: account_id}

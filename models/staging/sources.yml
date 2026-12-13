@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: account
+      - name: client
+      - name: disp
+      - name: orders
+      - name: trans
+      - name: loan
+      - name: card
+      - name: district

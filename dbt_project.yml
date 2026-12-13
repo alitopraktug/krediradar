@@ -1,0 +1,12 @@
+name: krediradar
+version: "1.0.0"
+config-version: 2
+profile: krediradar
+model-paths: ["models"]
+models:
+  krediradar:
+    +materialized: table
+    staging:
+      +schema: staging
+    marts:
+      +schema: marts

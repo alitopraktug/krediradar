@@ -1,0 +1,7 @@
+krediradar:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/banka.duckdb
+      threads: 4
