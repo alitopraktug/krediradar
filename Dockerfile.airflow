@@ -1,0 +1,7 @@
+FROM apache/airflow:3.4.1-python3.13
+USER root
+RUN python -m venv /opt/venv && chown -R airflow:0 /opt/venv
+USER airflow
+COPY requirements.txt /tmp/requirements.txt
+RUN /opt/venv/bin/python -m ensurepip --upgrade \
+    && /opt/venv/bin/python -m pip install --no-cache-dir --no-user -r /tmp/requirements.txt

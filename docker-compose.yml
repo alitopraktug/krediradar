@@ -1,0 +1,26 @@
+services:
+  # Bir kez çalışıp biten iş: docker compose run --rm pipeline
+  pipeline:
+    build: .
+    profiles: [job]
+    command: python -m krediradar.pipeline --train
+    volumes: ["./data:/app/data", "./artifacts:/app/artifacts"]
+
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["./data:/app/data:ro", "./artifacts:/app/artifacts:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 20
+
+  # Yalnızca geliştirme içindir: tek kapsayıcıda bütün Airflow.
+  airflow:
+    build: { context: ., dockerfile: Dockerfile.airflow }
+    command: standalone
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/krediradar/dags
+    volumes: [".:/opt/krediradar"]
