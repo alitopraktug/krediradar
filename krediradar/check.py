@@ -5,7 +5,7 @@ Aynı hata iki ayrı yöntemde birden yapılmadıkça yanlış bir dönüşüm b
 """
 import sys
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import duckdb
@@ -122,25 +122,39 @@ def g6(con):
 
 
 def g7(con):
-    krediler = {int(a): (int(i), gun(d)) for i, a, d in
-                satirlar(con, "raw.loan", "loan_id", "account_id", "date")}
+    krediler = {int(a): (int(i), gun(d), float(p)) for i, a, d, p in
+                satirlar(con, "raw.loan", "loan_id", "account_id", "date", "payments")}
     onceki = defaultdict(list)
-    for tid, a, d, _, bakiye, _ in islemler(con):
+    for _, a, d, tutar, bakiye, sembol in islemler(con):
         if a in krediler and d < krediler[a][1]:
-            onceki[a].append((d, tid, bakiye))
+            onceki[a].append((d, tutar, bakiye, sembol))
     gelen = {r[0]: r[1:] for r in satirlar(
         con, "main_marts.loan_features", "loan_id", "txn_count_before", "avg_balance_before",
-        "min_balance_before", "last_balance_before")}
+        "min_balance_before", "last_balance_before", "overdraft_interest_count",
+        "monthly_inflow_90d", "monthly_outflow_90d", "payment_to_inflow")}
     esit("satır sayısı (kredi başına tek satır)", len(gelen), len(krediler))
-    for a, (i, _) in krediler.items():
-        k = sorted(onceki[a])
-        sayi, ort, en_az, son = gelen[i]
+    for a, (i, kredi_gunu, taksit) in krediler.items():
+        k = onceki[a]
+        sayi, ort, en_az, son, faiz, giren, cikan, oran = gelen[i]
         esit(f"kredi {i} txn_count_before", sayi, len(k))
         if k:
             b = [x[2] for x in k]
+            # Son gün bankanın yazdığı bakiyelerden biri, SQL'in bulduğu toplama uymalı.
+            son_gun = max(x[0] for x in k)
+            fark = min(abs(x[2] - float(son)) for x in k if x[0] == son_gun)
+            if fark > 5:
+                raise Hata(f"kredi {i} last_balance_before: bankanın bakiyesinden {fark:.2f} uzak")
             yakin(f"kredi {i} avg_balance_before", ort, sum(b) / len(b))
             yakin(f"kredi {i} min_balance_before", en_az, min(b))
-            yakin(f"kredi {i} last_balance_before", son, b[-1])
+        esit(f"kredi {i} overdraft_interest_count", faiz, sum(x[3] == "SANKC. UROK" for x in k))
+        yeni = [x[1] for x in k if x[0] >= kredi_gunu - timedelta(days=90)]
+        gelir = sum(t for t in yeni if t > 0) / 3
+        yakin(f"kredi {i} monthly_inflow_90d", giren, gelir)
+        yakin(f"kredi {i} monthly_outflow_90d", cikan, -sum(t for t in yeni if t < 0) / 3)
+        if gelir:
+            yakin(f"kredi {i} payment_to_inflow", oran, taksit / gelir)
+        else:
+            esit(f"kredi {i} payment_to_inflow", oran, None)
 
 
 KONTROLLER = [("1 Ham veriyi yükle", g1), ("2 stg_accounts", g2), ("3 stg_loans", g3),

@@ -7,12 +7,7 @@ with onceki_islemler as (
         t.transaction_date,
         t.signed_amount,
         t.balance,
-        t.purpose_code,
-        -- Aynı gündeki işlemlerin gerçek sırası veride yok; trans_id sırası kabul edildi.
-        row_number() over (
-            partition by l.loan_id
-            order by t.transaction_date desc, t.trans_id desc
-        ) as sondan_sira
+        t.purpose_code
     from {{ ref('stg_loans') }} as l
     inner join {{ ref('stg_transactions') }} as t
         on t.account_id = l.account_id
@@ -25,7 +20,9 @@ ozet as (
         count(*)     as txn_count_before,
         avg(balance) as avg_balance_before,
         min(balance) as min_balance_before,
-        max(balance) filter (sondan_sira = 1) as last_balance_before,
+        -- Aynı gündeki işlemlerin sırası veride yok, trans_id de doğru sırayı vermiyor.
+        -- Hesaplar sıfırdan başladığı için son bakiye, bütün hareketlerin toplamıdır.
+        sum(signed_amount) as last_balance_before,
         count(*) filter (purpose_code = 'SANKC. UROK') as overdraft_interest_count,
         coalesce(sum(signed_amount) filter (
             signed_amount > 0 and transaction_date >= loan_date - interval 90 day

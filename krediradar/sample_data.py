@@ -40,12 +40,14 @@ def main():
         kredi_gunu = acilis + timedelta(200)
         if a % 2 == 0:
             kredi.append((a + 500, a, k(kredi_gunu), 12000, 12, 1000.0, "ABCD"[a // 2 % 4]))
-        bakiye = 5000.0
+        bakiye = 0.0
         for n in range(60):
             tid += 1
             gun_ = kredi_gunu if n == 40 else acilis + timedelta(n * 5)
             tip = r.choice(["PRIJEM", "VYDAJ", "VYBER"])
             tutar = float(r.randint(100, 900))
+            if n == 0:  # gerçek veride de her hesap para yatırarak başlar
+                tip, tutar = "PRIJEM", 5000.0
             bakiye += tutar if tip == "PRIJEM" else -tutar
             islem.append((tid, a, k(gun_), tip, "VKLAD", tutar, bakiye,
                           r.choice(["", " ", "SIPO", "UROK"]), "", ""))
