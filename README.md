@@ -76,4 +76,4 @@ docker compose up airflow
 
 Airflow'daki `krediradar_daily` akışı `krediradar/pipeline.py` ile aynı adımları her gün çalıştırır. Model eğitimi bu akışta yoktur; bilerek elle başlatılır.
 
-> Docker ve Airflow kurulumu henüz çalıştırılıp doğrulanmadı.
+> Docker ve Airflow, her gönderimde GitHub Actions üzerinde uydurma veriyle çalıştırılır. Airflow akışı orada bir kez elle başlatılır; günlük zamanlama ve web arayüzü denenmedi.
