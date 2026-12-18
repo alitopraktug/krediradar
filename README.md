@@ -1,5 +1,9 @@
 # KrediRadar
 
+[![CI](https://github.com/alitopraktug/krediradar/actions/workflows/ci.yml/badge.svg)](https://github.com/alitopraktug/krediradar/actions)
+
+> **In English:** A credit-risk data pipeline on real, anonymised bank data (PKDD'99 Berka: 4,500 accounts, 1,056,320 transactions, 682 loans). Raw files go through DuckDB and dbt (28 data tests) into a model, a score file, an API and a dashboard, with Airflow and Docker. On the 1997 hold-out year, reviewing 41 of 196 loans catches 21 of 26 problem loans; PR-AUC 0.74 against 0.39 for a single-ratio baseline.
+
 Banka, krediyi vermeden önce hesap hareketlerine bakarak ödeme sorunu riskini görebilir mi? KrediRadar bu soruyu gerçek banka verisiyle, ham dosyadan risk puanı API'sine kadar uçtan uca yanıtlar.
 
 **Veri:** PKDD'99 Berka seti. Bir Çek bankasının 1993-1998 arası kimliksizleştirilmiş kayıtları: 4.500 hesap, 1.056.320 işlem, 682 kredi. [Veri tanımı](https://web.archive.org/web/2020/https://sorry.vse.cz/~berka/challenge/pkdd1999/berka.htm)
