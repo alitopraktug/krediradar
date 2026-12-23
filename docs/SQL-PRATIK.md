@@ -154,7 +154,7 @@ where loan_date < date '1998-01-01'
 group by min_balance_before < 0;
 ```
 
-## Mülakatta sık sorulanlar
+## Sık karıştırılanlar
 - **`count(*)` ile `count(kolon)` farkı:** İkincisi `null` satırları saymaz.
 - **`null = null`:** Doğru değil, bilinmez. `is null` kullanılır.
 - **`union` ile `union all` farkı:** `union` tekrar edenleri siler, bu yüzden daha yavaştır.
